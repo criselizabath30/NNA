@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Government Funding Portal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            max-width: 920px;
+            width: 100%;
+            display: flex;
+            min-height: 520px;
+        }
+
+        /* ── Left panel ── */
+        .left {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .left h1 { font-size: 30px; font-weight: 700; margin-bottom: 16px; }
+        .left p  { font-size: 15px; line-height: 1.6; opacity: .9; margin-bottom: 28px; }
+        .features { list-style: none; }
+        .features li {
+            padding: 9px 0; display: flex; align-items: center; gap: 10px; font-size: 14px;
+        }
+        .features li::before {
+            content: "✓";
+            background: rgba(255,255,255,.2);
+            width: 22px; height: 22px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; font-weight: bold; flex-shrink: 0;
+        }
+
+        /* ── Right panel ── */
+        .right {
+            flex: 1;
+            padding: 48px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        /* ── Tab switcher ── */
+        .tabs {
+            display: flex;
+            background: #f1f1f5;
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 28px;
+        }
+        .tab-btn {
+            flex: 1; padding: 10px; border: none; background: transparent;
+            border-radius: 8px; font-size: 14px; font-weight: 600;
+            cursor: pointer; color: #888; transition: all .2s;
+        }
+        .tab-btn.active {
+            background: white;
+            color: #333;
+            box-shadow: 0 2px 8px rgba(0,0,0,.1);
+        }
+
+        /* ── Form panels ── */
+        .panel { display: none; }
+        .panel.active { display: block; }
+
+        .panel-title { font-size: 22px; font-weight: 700; color: #333; margin-bottom: 6px; }
+        .panel-sub   { font-size: 13px; color: #888; margin-bottom: 24px; }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block; margin-bottom: 7px;
+            font-size: 13px; font-weight: 600; color: #444;
+        }
+        .form-group input {
+            width: 100%; padding: 13px 15px;
+            border: 2px solid #e5e5e5; border-radius: 10px;
+            font-size: 14px; transition: all .25s; background: #fafafa;
+        }
+        .form-group input:focus {
+            outline: none; border-color: #667eea; background: white;
+        }
+        .form-group input.error { border-color: #e53e3e; }
+        .form-group input.ok    { border-color: #38a169; }
+
+        .field-hint {
+            font-size: 11px; margin-top: 5px; display: none;
+        }
+        .field-hint.error { color: #e53e3e; display: block; }
+        .field-hint.ok    { color: #38a169; display: block; }
+
+        .submit-btn {
+            width: 100%; padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border: none; border-radius: 10px;
+            font-size: 15px; font-weight: 600; cursor: pointer;
+            transition: transform .2s, box-shadow .2s; margin-top: 4px;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102,126,234,.4);
+        }
+        .submit-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+        .alert {
+            padding: 11px 14px; border-radius: 8px;
+            font-size: 13px; margin-bottom: 16px; display: none;
+        }
+        .alert-error   { background: #fff5f5; color: #c53030; border: 1px solid #fed7d7; }
+        .alert-success { background: #f0fff4; color: #276749; border: 1px solid #c6f6d5; }
+
+        .form-row { display: flex; gap: 12px; }
+        .form-row .form-group { flex: 1; }
+
+        .forgot { text-align: right; margin-bottom: 18px; }
+        .forgot a { font-size: 13px; color: #667eea; text-decoration: none; font-weight: 500; }
+        .forgot a:hover { text-decoration: underline; }
+
+        .pw-strength { height: 4px; border-radius: 2px; margin-top: 6px; background: #eee; overflow: hidden; }
+        .pw-strength-bar { height: 100%; width: 0; border-radius: 2px; transition: all .3s; }
+
+        @media (max-width: 680px) {
+            .container { flex-direction: column; }
+            .left { padding: 36px 28px; }
+            .right { padding: 36px 28px; }
+            .form-row { flex-direction: column; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Left panel -->
+    <div class="left">
+        <h1>🎯 Government Funding Portal</h1>
+        <p>Access comprehensive funding opportunities from across India — all in one place.</p>
+        <ul class="features">
+            <li>Browse 100+ funding schemes</li>
+            <li>AI-powered chatbot assistance</li>
+            <li>Real-time opportunity updates</li>
+            <li>Connect with expert mentors</li>
+            <li>Application tracking</li>
+        </ul>
+    </div>
+
+    <!-- Right panel -->
+    <div class="right">
+
+        <!-- Tab switcher -->
+        <div class="tabs">
+            <button class="tab-btn active" id="tabLogin"    onclick="switchTab('login')">Login</button>
+            <button class="tab-btn"        id="tabRegister" onclick="switchTab('register')">Register</button>
+        </div>
+
+        <!-- ── LOGIN PANEL ── -->
+        <div class="panel active" id="panelLogin">
+            <div class="panel-title">Welcome back!</div>
+            <div class="panel-sub">Sign in with your username or email</div>
+
+            <div class="alert" id="loginAlert"></div>
+
+            <div class="form-group">
+                <label>Username or Email</label>
+                <input type="text" id="loginIdentifier" placeholder="Enter username or email" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password">
+            </div>
+            <div class="forgot"><a href="#" onclick="alert('Password reset coming soon.')">Forgot password?</a></div>
+            <button class="submit-btn" id="loginBtn" onclick="doLogin()">Sign In</button>
+        </div>
+
+        <!-- ── REGISTER PANEL ── -->
+        <div class="panel" id="panelRegister">
+            <div class="panel-title">Create an account</div>
+            <div class="panel-sub">Free forever — start discovering funding today</div>
+
+            <div class="alert" id="registerAlert"></div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="regUsername" placeholder="e.g. john_doe"
+                           autocomplete="username" oninput="validateUsername()">
+                    <div class="field-hint" id="hintUsername"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="regEmail" placeholder="you@example.com"
+                       autocomplete="email" oninput="validateEmail()">
+                <div class="field-hint" id="hintEmail"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="regPassword" placeholder="At least 6 characters"
+                       autocomplete="new-password" oninput="validatePassword()">
+                <div class="pw-strength"><div class="pw-strength-bar" id="pwBar"></div></div>
+                <div class="field-hint" id="hintPassword"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <input type="password" id="regConfirm" placeholder="Repeat your password"
+                       autocomplete="new-password" oninput="validateConfirm()">
+                <div class="field-hint" id="hintConfirm"></div>
+            </div>
+
+            <button class="submit-btn" id="registerBtn" onclick="doRegister()">Create Account</button>
+        </div>
+
+    </div><!-- /right -->
+</div><!-- /container -->
+
+<script>
+    // Wipe any leftover chatbot state from a previous session.
+    // This runs before anything else so no stale history can bleed into the next login.
+    (function () {
+        try {
+            var keys = [];
+            for (var i = 0; i < sessionStorage.length; i++) {
+                var k = sessionStorage.key(i);
+                if (k) keys.push(k);
+            }
+            keys.forEach(function (k) { sessionStorage.removeItem(k); });
+        } catch (e) {}
+    })();
+
+    // ── Tab switching ──────────────────────────────────────────────────────────
+    function switchTab(tab) {
+        document.getElementById('panelLogin').classList.toggle('active', tab === 'login');
+        document.getElementById('panelRegister').classList.toggle('active', tab === 'register');
+        document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+        document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+        document.getElementById('loginAlert').style.display    = 'none';
+        document.getElementById('registerAlert').style.display = 'none';
+    }
+
+    // ── Login ──────────────────────────────────────────────────────────────────
+    async function doLogin() {
+        const identifier = document.getElementById('loginIdentifier').value.trim();
+        const password   = document.getElementById('loginPassword').value;
+        const alertBox   = document.getElementById('loginAlert');
+        const btn        = document.getElementById('loginBtn');
+
+        if (!identifier || !password) {
+            showAlert(alertBox, 'Please enter your username/email and password.', 'error');
+            return;
+        }
+
+        btn.disabled    = true;
+        btn.textContent = 'Signing in…';
+
+        const controller = new AbortController();
+        const timeoutId  = setTimeout(() => controller.abort(), 12000);
+
+        try {
+            const res = await fetch('/api/login', {
+                method:  'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body:    JSON.stringify({ username: identifier, password }),
+                signal:  controller.signal
+            });
+            clearTimeout(timeoutId);
+
+            let data;
+            try {
+                data = await res.json();
+            } catch {
+                showAlert(alertBox, '✗ Server returned an unexpected response. Check the server terminal.', 'error');
+                btn.disabled    = false;
+                btn.textContent = 'Sign In';
+                return;
+            }
+
+            if (data.success) {
+                showAlert(alertBox,
+                    data.role === 'mentor' ? '✓ Welcome, Mentor! Opening your dashboard…' : '✓ Login successful! Redirecting…',
+                    'success');
+                setTimeout(() => window.location.href = data.redirect || '/', 900);
+            } else {
+                showAlert(alertBox, '✗ ' + (data.message || 'Invalid credentials.'), 'error');
+                btn.disabled    = false;
+                btn.textContent = 'Sign In';
+            }
+        } catch (err) {
+            clearTimeout(timeoutId);
+            const msg = err.name === 'AbortError'
+                ? '✗ No response from server after 12s. Check server terminal for errors.'
+                : '✗ Could not connect. Is the server running?';
+            showAlert(alertBox, msg, 'error');
+            btn.disabled    = false;
+            btn.textContent = 'Sign In';
+        }
+    }
+
+    // ── Register ───────────────────────────────────────────────────────────────
+    async function doRegister() {
+        // Run all validators first
+        const uOk = validateUsername(true);
+        const eOk = validateEmail(true);
+        const pOk = validatePassword(true);
+        const cOk = validateConfirm(true);
+        if (!uOk || !eOk || !pOk || !cOk) return;
+
+        const alertBox = document.getElementById('registerAlert');
+        const btn      = document.getElementById('registerBtn');
+
+        btn.disabled    = true;
+        btn.textContent = 'Creating account…';
+
+        try {
+            const res  = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: document.getElementById('regUsername').value.trim().toLowerCase(),
+                    email:    document.getElementById('regEmail').value.trim().toLowerCase(),
+                    password: document.getElementById('regPassword').value
+                })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                showAlert(alertBox, '✓ Account created! Taking you in…', 'success');
+                setTimeout(() => window.location.href = data.redirect || '/', 1000);
+            } else {
+                showAlert(alertBox, '✗ ' + (data.message || 'Registration failed'), 'error');
+                btn.disabled    = false;
+                btn.textContent = 'Create Account';
+            }
+        } catch {
+            showAlert(alertBox, '✗ Could not connect. Is the server running?', 'error');
+            btn.disabled    = false;
+            btn.textContent = 'Create Account';
+        }
+    }
+
+    // ── Field validators ───────────────────────────────────────────────────────
+    function validateUsername(force = false) {
+        const input = document.getElementById('regUsername');
+        const hint  = document.getElementById('hintUsername');
+        const val   = input.value.trim();
+        if (!force && !val) return true; // don't nag on empty until submit
+
+        if (val.length < 3) {
+            setField(input, hint, 'error', 'At least 3 characters required');
+            return false;
+        }
+        if (!/^[a-zA-Z0-9_]+$/.test(val)) {
+            setField(input, hint, 'error', 'Only letters, numbers and underscores');
+            return false;
+        }
+        setField(input, hint, 'ok', 'Looks good!');
+        return true;
+    }
+
+    function validateEmail(force = false) {
+        const input = document.getElementById('regEmail');
+        const hint  = document.getElementById('hintEmail');
+        const val   = input.value.trim();
+        if (!force && !val) return true;
+
+        if (!val.includes('@') || !val.includes('.')) {
+            setField(input, hint, 'error', 'Enter a valid email address');
+            return false;
+        }
+        setField(input, hint, 'ok', 'Looks good!');
+        return true;
+    }
+
+    function validatePassword(force = false) {
+        const input  = document.getElementById('regPassword');
+        const hint   = document.getElementById('hintPassword');
+        const bar    = document.getElementById('pwBar');
+        const val    = input.value;
+        if (!force && !val) return true;
+
+        // Strength meter
+        let strength = 0;
+        if (val.length >= 6)  strength++;
+        if (val.length >= 10) strength++;
+        if (/[A-Z]/.test(val)) strength++;
+        if (/[0-9]/.test(val)) strength++;
+        if (/[^a-zA-Z0-9]/.test(val)) strength++;
+
+        const colors = ['', '#e53e3e', '#ed8936', '#ecc94b', '#38a169', '#2f855a'];
+        const labels = ['', 'Very weak', 'Weak', 'Fair', 'Strong', 'Very strong'];
+        bar.style.width      = (strength * 20) + '%';
+        bar.style.background = colors[strength] || '#eee';
+
+        if (val.length < 6) {
+            setField(input, hint, 'error', 'Minimum 6 characters');
+            return false;
+        }
+        setField(input, hint, 'ok', labels[strength] || 'OK');
+        return true;
+    }
+
+    function validateConfirm(force = false) {
+        const input   = document.getElementById('regConfirm');
+        const hint    = document.getElementById('hintConfirm');
+        const val     = input.value;
+        const pw      = document.getElementById('regPassword').value;
+        if (!force && !val) return true;
+
+        if (val !== pw) {
+            setField(input, hint, 'error', 'Passwords do not match');
+            return false;
+        }
+        setField(input, hint, 'ok', 'Passwords match ✓');
+        return true;
+    }
+
+    function setField(input, hint, type, msg) {
+        input.className = type;
+        hint.className  = 'field-hint ' + type;
+        hint.textContent = msg;
+    }
+
+    // ── Utility ────────────────────────────────────────────────────────────────
+    function showAlert(el, msg, type) {
+        el.textContent  = msg;
+        el.className    = 'alert alert-' + type;
+        el.style.display = 'block';
+    }
+
+    // Enter key support
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        if (document.getElementById('panelLogin').classList.contains('active')) doLogin();
+        else doRegister();
+    });
+
+    // Hide alerts when user starts typing
+    document.querySelectorAll('input').forEach(inp =>
+        inp.addEventListener('input', () => {
+            document.getElementById('loginAlert').style.display    = 'none';
+            document.getElementById('registerAlert').style.display = 'none';
+        })
+    );
+</script>
+</body>
+</html>

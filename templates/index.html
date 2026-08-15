@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Government Funding Opportunities</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h1>🎯 Government Funding Opportunities</h1>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <a href="/mentors" style="background: linear-gradient(135deg, #5c45e8, #9b8af4); color: white; padding: 8px 20px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 600;">
+                    🧑‍🏫 Mentor Connect
+                </a>
+                <span style="color: #666; font-size: 14px;" data-chat-user="{{ username }}">
+                    👤 Welcome, <strong>{{ username }}</strong>
+                </span>
+                <a href="/logout" style="background: #dc3545; color: white; padding: 8px 20px; border-radius: 6px; text-decoration: none; font-size: 14px; transition: background 0.3s;" onmouseover="this.style.background='#c82333'" onmouseout="this.style.background='#dc3545'">
+                    🚪 Logout
+                </a>
+            </div>
+        </div>
+        <p>Discover funding opportunities from 6 Indian government portals</p>
+        <div class="last-updated">
+            <span>🕒 Last Updated: <strong id="lastUpdated">Loading...</strong></span>
+            <button class="btn-update" onclick="manualUpdate()">🔄 Update Now</button>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+        <div class="controls-grid">
+
+            <div class="control-group">
+                <label>🔍 Search</label>
+                <input type="text" id="searchBox" placeholder="Search by title, ministry, description..." />
+            </div>
+
+            <div class="control-group">
+                <label>🏛️ Ministry/Department</label>
+                <select id="ministryFilter">
+                    <option value="all">All Ministries</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>👥 Target Gender</label>
+                <select id="genderFilter">
+                    <option value="all">All</option>
+                    <option value="women">Women</option>
+                    <option value="sc_st">SC/ST</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>🎯 Sector/Field</label>
+                <select id="sectorFilter">
+                    <option value="all">All Sectors</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="button-group">
+            <button class="btn btn-primary" onclick="applyFilters()">
+                🔍 Apply Filters
+            </button>
+            <button class="btn btn-secondary" onclick="resetFilters()">
+                🔄 Reset
+            </button>
+            <button class="btn btn-secondary" onclick="loadOpportunities()">
+                🔃 Refresh Data
+            </button>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Opportunities</h3>
+            <div class="number" id="totalCount">0</div>
+        </div>
+        <div class="stat-card">
+            <h3>Filtered Results</h3>
+            <div class="number" id="filteredCount">0</div>
+        </div>
+        <div class="stat-card">
+            <h3>Women Focused</h3>
+            <div class="number" id="womenCount">0</div>
+        </div>
+        <div class="stat-card">
+            <h3>SC/ST Focused</h3>
+            <div class="number" id="scstCount">0</div>
+        </div>
+    </div>
+
+    <!-- Opportunities List -->
+    <div class="opportunities-container">
+        <h2 class="section-title">📋 Available Opportunities</h2>
+
+        <div id="opportunitiesList">
+            <div class="empty-state">
+                <h2>⏳ Loading...</h2>
+                <p>Fetching government funding opportunities</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Document Requirements Modal -->
+<div id="documentModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2>📄 Required Documents</h2>
+        <div id="modalBody">
+            <!-- Content will be dynamically inserted -->
+        </div>
+    </div>
+</div>
+
+<!-- AI Chatbot Button -->
+<div id="chatbotButton" class="chatbot-button" onclick="toggleChatbot()">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    </svg>
+    <span class="chatbot-badge" id="chatbotBadge">Ask AI</span>
+</div>
+
+<!-- Chatbot Window -->
+<div id="chatbotWindow" class="chatbot-window">
+    <div class="chatbot-header">
+        <div class="chatbot-header-info">
+            <h3>🤖 Funding Assistant</h3>
+            <span class="chatbot-status">Online</span>
+        </div>
+        <div class="chatbot-header-actions">
+            <button class="chatbot-clear" onclick="clearChat()" title="Clear chat">🗑️</button>
+            <button class="chatbot-close" onclick="toggleChatbot()">✕</button>
+        </div>
+    </div>
+    
+    <div class="chatbot-messages" id="chatbotMessages">
+        <div class="chatbot-message bot-message">
+            <div class="message-avatar">🤖</div>
+            <div class="message-content">
+                <p>Hello! I'm your AI Funding Assistant. I can help you with:</p>
+                <ul>
+                    <li>Finding suitable funding opportunities</li>
+                    <li>Explaining eligibility criteria</li>
+                    <li>Understanding application processes</li>
+                    <li>Document requirements</li>
+                    <li>Answering questions about specific schemes</li>
+                </ul>
+                <p>What would you like to know?</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="chatbot-suggestions" id="chatbotSuggestions">
+        <button class="suggestion-chip" onclick="askQuestion('What funding is available for women entrepreneurs?')">
+            👩‍💼 Women funding
+        </button>
+        <button class="suggestion-chip" onclick="askQuestion('Show me BIRAC schemes')">
+            🔬 BIRAC schemes
+        </button>
+        <button class="suggestion-chip" onclick="askQuestion('What documents do I need?')">
+            📄 Documents needed
+        </button>
+    </div>
+    
+    <div class="chatbot-input">
+        <input 
+            type="text" 
+            id="chatbotInputField" 
+            placeholder="Type your question here..."
+            onkeypress="handleChatKeyPress(event)"
+        />
+        <button class="chatbot-send" onclick="sendMessage()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+        </button>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

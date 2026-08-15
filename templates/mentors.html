@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentor Connect — Funding Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #0f0e17;
+            --ink2: #2d2b3d;
+            --muted: #6b6880;
+            --surface: #f7f6fb;
+            --card: #ffffff;
+            --border: #e8e6f0;
+            --accent: #5c45e8;
+            --accent2: #9b8af4;
+            --accent-light: #ede9ff;
+            --green: #22c55e;
+            --green-light: #dcfce7;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --shadow-sm: 0 1px 3px rgba(15,14,23,.07), 0 1px 2px rgba(15,14,23,.04);
+            --shadow: 0 4px 16px rgba(15,14,23,.09), 0 1px 4px rgba(15,14,23,.05);
+            --shadow-lg: 0 16px 48px rgba(92,69,232,.14), 0 4px 16px rgba(15,14,23,.08);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--surface);
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        /* ── Nav ── */
+        .nav {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 32px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-brand {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 18px;
+            color: var(--accent);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-links { display: flex; align-items: center; gap: 8px; }
+        .nav-link {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            transition: all .2s;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: var(--accent);
+            background: var(--accent-light);
+        }
+        .nav-user { display: flex; align-items: center; gap: 12px; }
+        .nav-username { font-size: 14px; font-weight: 500; color: var(--ink2); }
+        .btn-logout {
+            font-size: 13px;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 6px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            transition: all .2s;
+        }
+        .btn-logout:hover { color: var(--red); border-color: var(--red); }
+
+        /* ── Hero ── */
+        .hero {
+            background: linear-gradient(135deg, #1a1040 0%, #2d1b69 50%, #1a3a5c 100%);
+            padding: 64px 32px 48px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,.1);
+            border: 1px solid rgba(255,255,255,.15);
+            color: rgba(255,255,255,.85);
+            font-size: 13px;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 100px;
+            margin-bottom: 20px;
+        }
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: clamp(28px, 4vw, 48px);
+            color: #fff;
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+        .hero h1 span { color: var(--accent2); }
+        .hero p {
+            color: rgba(255,255,255,.7);
+            font-size: 16px;
+            max-width: 520px;
+            margin: 0 auto 32px;
+            line-height: 1.6;
+        }
+        .hero-stats { display: flex; justify-content: center; gap: 40px; position: relative; }
+        .hero-stat { text-align: center; }
+        .hero-stat-num {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 28px;
+            color: #fff;
+        }
+        .hero-stat-label {
+            font-size: 12px;
+            color: rgba(255,255,255,.5);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+        }
+
+        /* ── Main Layout ── */
+        .main { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+
+        /* ── Section header ── */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 22px;
+            color: var(--ink);
+        }
+        .section-subtitle { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+        /* ── Filter chips ── */
+        .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px; }
+        .filter-chip {
+            font-size: 13px;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 100px;
+            border: 1.5px solid var(--border);
+            background: var(--card);
+            color: var(--muted);
+            cursor: pointer;
+            transition: all .2s;
+        }
+        .filter-chip:hover { border-color: var(--accent2); color: var(--accent); }
+        .filter-chip.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+        /* ── Mentor Grid ── */
+        .mentor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        /* ── Mentor Card ── */
+        .mentor-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: all .3s cubic-bezier(.4,0,.2,1);
+            display: flex;
+            flex-direction: column;
+        }
+        .mentor-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px);
+            border-color: var(--accent2);
+        }
+        .card-top { padding: 24px 24px 0; display: flex; gap: 16px; align-items: flex-start; }
+        .mentor-avatar {
+            width: 68px; height: 68px;
+            border-radius: 50%;
+            border: 3px solid var(--accent-light);
+            object-fit: cover;
+            flex-shrink: 0;
+            background: var(--accent-light);
+        }
+        .mentor-info { flex: 1; min-width: 0; }
+        .mentor-name {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 17px;
+            color: var(--ink);
+            margin-bottom: 4px;
+        }
+        .mentor-title { font-size: 13px; color: var(--muted); line-height: 1.4; margin-bottom: 8px; }
+        .availability-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 3px 10px;
+            border-radius: 100px;
+        }
+        .availability-badge.available { background: var(--green-light); color: #15803d; }
+        .availability-badge.busy { background: #fef3c7; color: #92400e; }
+        .availability-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+        .card-body { padding: 16px 24px; flex: 1; }
+        .mentor-bio {
+            font-size: 13.5px;
+            color: var(--ink2);
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+        .expertise-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+        .tag {
+            font-size: 11.5px;
+            font-weight: 500;
+            padding: 4px 10px;
+            background: var(--accent-light);
+            color: var(--accent);
+            border-radius: 6px;
+        }
+        .mentor-meta { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        .meta-item { text-align: center; }
+        .meta-value {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--ink);
+        }
+        .meta-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+        .stars { color: var(--amber); font-size: 13px; letter-spacing: 1px; }
+
+        .card-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+        }
+        .btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            border: none;
+            cursor: pointer;
+            transition: all .2s;
+            text-decoration: none;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: #4a35cc; }
+        .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--ink2); }
+        .btn-outline:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+        .btn-green { background: var(--green); color: white; }
+        .btn-green:hover { background: #16a34a; }
+        .btn-icon { flex: 0; padding: 10px; border-radius: var(--radius-sm); }
+
+        /* ── Loading ── */
+        .loading { text-align: center; padding: 80px 20px; color: var(--muted); }
+        .spinner {
+            width: 36px; height: 36px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+            margin: 0 auto 16px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Modals ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15,14,23,.5);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: var(--card);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 24px 80px rgba(15,14,23,.25);
+            animation: modalIn .25s cubic-bezier(.34,1.56,.64,1);
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(.94) translateY(12px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-header {
+            padding: 24px 24px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .modal-title {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 20px;
+            color: var(--ink);
+        }
+        .modal-subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; }
+        .btn-close {
+            background: var(--surface);
+            border: none;
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--muted);
+            transition: all .2s;
+            flex-shrink: 0;
+        }
+        .btn-close:hover { background: var(--border); color: var(--ink); }
+        .modal-body { padding: 20px 24px 24px; }
+
+        /* Form */
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; font-size: 13px; font-weight: 500; color: var(--ink2); margin-bottom: 6px; }
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            color: var(--ink);
+            background: var(--surface);
+            transition: border-color .2s;
+            outline: none;
+        }
+        .form-control:focus { border-color: var(--accent); background: white; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .type-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .type-option { display: none; }
+        .type-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 12px 8px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all .2s;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+            text-align: center;
+        }
+        .type-label .icon { font-size: 20px; }
+        .type-option:checked + .type-label {
+            border-color: var(--accent);
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
+        /* ── Time slot toggle button ── */
+        .slot-toggle-btn {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--surface);
+            color: var(--ink2);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: left;
+            transition: all .2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .slot-toggle-btn:hover {
+            border-color: var(--accent2);
+            color: var(--accent);
+            background: var(--accent-light);
+        }
+        .slot-toggle-btn.open {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-light);
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        /* ── Slot panel ── */
+        .slot-panel {
+            display: none;
+            padding: 12px;
+            background: var(--surface);
+            border: 1.5px solid var(--accent);
+            border-top: none;
+            border-bottom-left-radius: var(--radius-sm);
+            border-bottom-right-radius: var(--radius-sm);
+            margin-top: 0;
+        }
+        .slot-panel.open { display: block; }
+
+        /* Time slots grid inside panel */
+        .time-slots { display: flex; flex-wrap: wrap; gap: 8px; }
+        .slot-btn {
+            padding: 8px 14px;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all .2s;
+            color: var(--ink2);
+        }
+        .slot-btn:hover { border-color: var(--accent2); color: var(--accent); }
+        .slot-btn.selected { background: var(--accent); border-color: var(--accent); color: white; }
+
+        /* Rate modal stars */
+        .star-selector { display: flex; gap: 8px; justify-content: center; margin: 16px 0; }
+        .star-btn {
+            font-size: 32px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--border);
+            transition: all .15s;
+            line-height: 1;
+        }
+        .star-btn.active { color: var(--amber); }
+        .star-btn:hover { transform: scale(1.2); }
+
+        /* Chat modal */
+        .chat-messages {
+            height: 320px;
+            overflow-y: auto;
+            padding: 16px;
+            background: var(--surface);
+            border-radius: var(--radius-sm);
+            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .chat-msg {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .chat-msg.sent {
+            background: var(--accent);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        .chat-msg.received {
+            background: white;
+            color: var(--ink);
+            align-self: flex-start;
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+        }
+        .chat-msg-time { font-size: 10px; opacity: .6; margin-top: 4px; }
+        .chat-msg-wrap { display: flex; flex-direction: column; max-width: 75%; }
+        .chat-msg-wrap.sent     { align-self: flex-end;   align-items: flex-end; }
+        .chat-msg-wrap.received { align-self: flex-start; align-items: flex-start; }
+        .chat-msg-wrap .chat-msg { max-width: 100%; display: flex; align-items: flex-start; gap: 8px; }
+        .chat-msg-text { flex: 1; }
+        .msg-del-btn {
+            flex-shrink: 0;
+            opacity: 0;
+            background: rgba(0,0,0,.18);
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: inherit;
+            margin-top: 2px;
+            pointer-events: none;
+            transition: all .15s;
+        }
+        .chat-msg-wrap:hover .msg-del-btn { opacity: 1; pointer-events: auto; }
+        .msg-del-btn:hover { background: rgba(239,68,68,.85); color: #fff; }
+        .btn-clear-chat {
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 12px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all .2s;
+            white-space: nowrap;
+        }
+        .btn-clear-chat:hover { background: #ef4444; border-color: #ef4444; color: #fff; }
+        .chat-input-row { display: flex; gap: 8px; }
+        .chat-input-row .form-control { flex: 1; }
+
+        /* Video modal */
+        .video-container {
+            background: #0f0e17;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            aspect-ratio: 16/9;
+            position: relative;
+        }
+        .video-container iframe { width: 100%; height: 100%; border: none; }
+        .video-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: rgba(255,255,255,.6);
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        /* My Bookings */
+        .bookings-list { display: flex; flex-direction: column; gap: 12px; }
+        .booking-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .booking-info h4 { font-weight: 600; font-size: 15px; color: var(--ink); margin-bottom: 4px; }
+        .booking-info p  { font-size: 13px; color: var(--muted); }
+        .booking-status {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 100px;
+        }
+        .booking-status.confirmed { background: var(--green-light); color: #15803d; }
+        .booking-status.pending   { background: #fef3c7; color: #92400e; }
+
+        /* Reviews */
+        .reviews-list { display: flex; flex-direction: column; gap: 12px; max-height: 200px; overflow-y: auto; }
+        .review-item { padding: 12px; background: var(--surface); border-radius: var(--radius-sm); }
+        .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .review-user   { font-weight: 600; font-size: 13px; }
+        .review-text   { font-size: 13px; color: var(--ink2); line-height: 1.5; }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px; right: 24px;
+            background: var(--ink);
+            color: white;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(80px);
+            opacity: 0;
+            transition: all .3s cubic-bezier(.34,1.56,.64,1);
+        }
+        .toast.show    { transform: translateY(0); opacity: 1; }
+        .toast.success { background: #15803d; }
+        .toast.error   { background: var(--red); }
+
+        /* Tabs */
+        .tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+        .tab-btn {
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--muted);
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            transition: all .2s;
+            margin-bottom: -1px;
+        }
+        .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        @media (max-width: 640px) {
+            .hero { padding: 40px 20px 32px; }
+            .hero-stats { gap: 24px; }
+            .nav { padding: 0 16px; }
+            .main { padding: 24px 16px; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+    <a href="/" class="nav-brand">🎯 Funding Portal</a>
+    <div class="nav-links">
+        <a href="/"        class="nav-link">Opportunities</a>
+        <a href="/mentors" class="nav-link active">Mentor Connect</a>
+    </div>
+    <div class="nav-user">
+        <span class="nav-username">👤 {{ username }}</span>
+        <a href="/logout" class="btn-logout">Logout</a>
+    </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+    <div class="hero-badge">⭐ Expert Mentors Available</div>
+    <h1>Connect with <span>Funding Experts</span><br>Who've Been There</h1>
+    <p>Get personalised guidance from seasoned mentors who've helped hundreds of startups navigate government funding.</p>
+    <div class="hero-stats">
+        <div class="hero-stat">
+            <div class="hero-stat-num">4</div>
+            <div class="hero-stat-label">Expert Mentors</div>
+        </div>
+        <div class="hero-stat">
+            <div class="hero-stat-num">800+</div>
+            <div class="hero-stat-label">Sessions Done</div>
+        </div>
+        <div class="hero-stat">
+            <div class="hero-stat-num">₹200Cr+</div>
+            <div class="hero-stat-label">Funding Raised</div>
+        </div>
+    </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('mentors', this)">👥 Find a Mentor</button>
+        <button class="tab-btn"        onclick="switchTab('bookings', this)">📅 My Bookings</button>
+    </div>
+
+    <!-- Mentors Tab -->
+    <div id="tab-mentors" class="tab-panel active">
+        <div class="filter-bar" id="filterBar">
+            <button class="filter-chip active" onclick="filterMentors('all', this)">All Mentors</button>
+            <button class="filter-chip" onclick="filterMentors('available', this)">✅ Available Now</button>
+            <button class="filter-chip" onclick="filterMentors('startup', this)">🚀 Startup</button>
+            <button class="filter-chip" onclick="filterMentors('msme', this)">🏭 MSME</button>
+            <button class="filter-chip" onclick="filterMentors('biotech', this)">🔬 Biotech</button>
+            <button class="filter-chip" onclick="filterMentors('tech', this)">💻 Tech</button>
+        </div>
+
+        <div id="mentorGrid" class="mentor-grid">
+            <div class="loading" id="loadingState">
+                <div class="spinner"></div>
+                <p>Loading mentors…</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bookings Tab -->
+    <div id="tab-bookings" class="tab-panel">
+        <div class="section-header">
+            <div>
+                <div class="section-title">My Bookings</div>
+                <div class="section-subtitle">Your upcoming and past sessions</div>
+            </div>
+        </div>
+        <div id="bookingsList" class="bookings-list">
+            <div class="loading"><div class="spinner"></div><p>Loading bookings…</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Book Modal ── -->
+<div class="modal-overlay" id="bookModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <div class="modal-title">Book a Session</div>
+                <div class="modal-subtitle" id="bookMentorName">Select date &amp; time</div>
+            </div>
+            <button class="btn-close" onclick="closeModal('bookModal')">✕</button>
+        </div>
+        <div class="modal-body">
+
+            <!-- Session Type -->
+            <div class="form-group">
+                <label class="form-label">Session Type</label>
+                <div class="type-selector">
+                    <div>
+                        <input type="radio" name="sessionType" id="type-consult" value="consultation" class="type-option" checked>
+                        <label for="type-consult" class="type-label"><span class="icon">💬</span>Consultation</label>
+                    </div>
+                    <div>
+                        <input type="radio" name="sessionType" id="type-video" value="video_call" class="type-option">
+                        <label for="type-video" class="type-label"><span class="icon">📹</span>Video Call</label>
+                    </div>
+                    <div>
+                        <input type="radio" name="sessionType" id="type-review" value="review" class="type-option">
+                        <label for="type-review" class="type-label"><span class="icon">📄</span>Doc Review</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Date + Time Slot (stacked, full width) -->
+            <div class="form-group">
+                <label class="form-label">Date</label>
+                <input type="date" id="bookDate" class="form-control">
+            </div>
+
+            <!-- ── Time Slot Toggle (FIX) ── -->
+            <div class="form-group">
+                <label class="form-label">
+                    Time Slot
+                    <span style="font-size:11px;color:var(--muted);font-weight:400;margin-left:4px;">(6:00 PM – 9:30 PM · 15-min slots)</span>
+                </label>
+
+                <!-- Toggle button -->
+                <button type="button"
+                        id="slotToggleBtn"
+                        class="slot-toggle-btn"
+                        data-open="false"
+                        onclick="toggleTimeSlots()">
+                    <span>🕐 Show Available Time Slots</span>
+                    <span id="slotToggleArrow">▼</span>
+                </button>
+
+                <!-- Collapsible slot panel -->
+                <div id="slotPanel" class="slot-panel">
+                    <div id="timeSlotGrid" class="time-slots">
+                        <div style="color:var(--muted);font-size:13px;">Loading…</div>
+                    </div>
+                </div>
+
+                <input type="hidden" id="bookTimeSelect">
+            </div>
+
+            <!-- Notes -->
+            <div class="form-group">
+                <label class="form-label">Notes for Mentor (optional)</label>
+                <textarea id="bookNotes" class="form-control" rows="3"
+                    placeholder="Briefly describe what you need help with…"></textarea>
+            </div>
+
+            <input type="hidden" id="bookMentorId">
+
+            <button class="btn btn-primary"
+                    style="width:100%;padding:13px;font-size:15px;border-radius:12px"
+                    onclick="confirmBooking()">
+                Confirm Booking →
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ── Chat Modal ── -->
+<div class="modal-overlay" id="chatModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <div class="modal-title" id="chatMentorName">Chat</div>
+                <div class="modal-subtitle">Direct message your mentor</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button class="btn-clear-chat" onclick="clearChat()" title="Clear all messages">🗑 Clear</button>
+                <button class="btn-close" onclick="closeModal('chatModal')">✕</button>
+            </div>
+        </div>
+        <div class="modal-body">
+            <div class="chat-messages" id="chatMessages">
+                <div style="text-align:center;color:var(--muted);font-size:13px;padding:20px">
+                    Start the conversation! Your mentor will reply soon.
+                </div>
+            </div>
+            <div class="chat-input-row">
+                <input type="text" id="chatInput" class="form-control"
+                    placeholder="Type a message…"
+                    onkeypress="if(event.key==='Enter') sendChatMessage()">
+                <button class="btn btn-primary btn-icon" onclick="sendChatMessage()">➤</button>
+            </div>
+            <input type="hidden" id="chatMentorId">
+        </div>
+    </div>
+</div>
+
+<!-- ── Video Fullscreen Overlay ── -->
+<div id="videoOverlay" style="display:none;position:fixed;inset:0;z-index:9999;flex-direction:column;background:#000;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+                padding:10px 16px;background:rgba(0,0,0,.92);border-bottom:1px solid rgba(255,255,255,.1);flex-shrink:0;">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:20px;">📹</span>
+            <div>
+                <div style="color:#fff;font-weight:700;font-size:15px;">Video Call</div>
+                <div id="videoMentorName" style="color:rgba(255,255,255,.5);font-size:12px;">Starting session…</div>
+            </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button id="sendChatInviteBtn" onclick="sendVideoInviteViaChat()" style="
+                background:#7c6af7;color:#fff;border:none;padding:8px 14px;border-radius:9px;
+                font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;">
+                💬 Send Invite via Chat
+            </button>
+            <button onclick="sendWhatsAppInvite()" style="
+                background:#25d366;color:#fff;border:none;padding:8px 14px;border-radius:9px;
+                font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                WhatsApp
+            </button>
+            <button onclick="copyRoomLink()" id="copyLinkBtn" style="
+                background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);
+                padding:8px 14px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;">
+                📋 Copy Link
+            </button>
+            <button onclick="closeVideoOverlay()" style="
+                background:#ef4444;color:#fff;border:none;padding:8px 16px;
+                border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;">
+                ✕ End Call
+            </button>
+        </div>
+    </div>
+    <iframe id="jitsiFrame" src="" style="flex:1;width:100%;border:none;display:block;"
+        allow="camera; microphone; fullscreen; display-capture; autoplay"></iframe>
+</div>
+
+<!-- ── Rate Modal ── -->
+<div class="modal-overlay" id="rateModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <div class="modal-title">Rate Your Mentor</div>
+                <div class="modal-subtitle" id="rateMentorName">Share your experience</div>
+            </div>
+            <button class="btn-close" onclick="closeModal('rateModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="star-selector" id="starSelector">
+                <button class="star-btn" onclick="selectStar(1)">★</button>
+                <button class="star-btn" onclick="selectStar(2)">★</button>
+                <button class="star-btn" onclick="selectStar(3)">★</button>
+                <button class="star-btn" onclick="selectStar(4)">★</button>
+                <button class="star-btn" onclick="selectStar(5)">★</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Write a Review (optional)</label>
+                <textarea id="rateReview" class="form-control" rows="3"
+                    placeholder="How was your session? What did you find most helpful?"></textarea>
+            </div>
+            <div id="existingReviews" style="margin-bottom:16px"></div>
+            <input type="hidden" id="rateMentorId">
+            <input type="hidden" id="rateStars" value="5">
+            <button class="btn btn-primary"
+                    style="width:100%;padding:13px;font-size:15px;border-radius:12px"
+                    onclick="submitRating()">
+                Submit Rating ★
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js"></script>
+<script src="{{ url_for('static', filename='js/mentors.js') }}"></script>
+
+<!-- Sync toggle button visual state with JS open/close -->
+<script>
+    // Keep the toggle button's CSS class in sync when JS opens/closes the panel
+    const _origToggle = window.toggleTimeSlots;
+    window.toggleTimeSlots = async function () {
+        await _origToggle();
+        const toggle = document.getElementById('slotToggleBtn');
+        const arrow  = document.getElementById('slotToggleArrow');
+        if (!toggle) return;
+        const isOpen = toggle.dataset.open === 'true';
+        toggle.classList.toggle('open', isOpen);
+        if (arrow) arrow.textContent = isOpen ? '▲' : '▼';
+    };
+</script>
+</body>
+</html>
